@@ -212,6 +212,10 @@
       let disabled = false;
       let triggerKeys = ["Enter"]; // default
 
+      let emitOnInput = false;
+      let inputDebounceMs = null;
+      let inputDebounceTimer = null;
+
       let lastTriggeredBy = null;
       let lastTriggerKey = null;
 
@@ -409,6 +413,22 @@
         });
       };
 
+      const emitMaybeDebounced = () => {
+        if (!emitOnInput) return;
+
+        const ms = typeof inputDebounceMs === "number" ? inputDebounceMs : null;
+        if (typeof ms === "number" && ms > 0) {
+          if (inputDebounceTimer) window.clearTimeout(inputDebounceTimer);
+          inputDebounceTimer = window.setTimeout(() => {
+            inputDebounceTimer = null;
+            emit();
+          }, ms);
+          return;
+        }
+
+        emit();
+      };
+
       const updateHeight = () => {
         const bodyH = document.body ? document.body.scrollHeight : 0;
         const docH = document.documentElement ? document.documentElement.scrollHeight : 0;
@@ -421,7 +441,7 @@
         currentText = e.target.value;
         updateFooter();
         applyAutoGrow();
-        emit();
+        emitMaybeDebounced();
       };
 
       inputEl.addEventListener("input", onInput);
@@ -519,6 +539,9 @@
         footerVariant = (args.footer_variant ?? "outside").toString();
         loading = !!args.loading;
         disabled = !!args.disabled;
+        emitOnInput = !!args.emit_on_input;
+        inputDebounceMs =
+          typeof args.input_debounce_ms === "number" ? args.input_debounce_ms : null;
         const rawTk = args.trigger_keys ?? args.triggerKeys ?? null;
         let tk = null;
 

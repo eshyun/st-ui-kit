@@ -54,6 +54,11 @@ Multi-line extras (all opt-in; defaults preserve the existing behavior):
 - **footer_variant**: `"outside" | "inside"` (multiline-only). When `inside`, helper/counter are shown in a bottom bar inside the widget.
 - **loading**: disables the widget and shows a spinner.
 
+Emission / rerun behavior:
+
+- **emit_on_input**: when `True`, the component emits the current value while typing (this causes Streamlit reruns).
+- **input_debounce_ms**: optional debounce delay (milliseconds) when `emit_on_input=True`.
+
 ### Run the example
 
 ```bash

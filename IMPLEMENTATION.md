@@ -21,6 +21,12 @@ Frontend also accepts arguments:
 
 - `trigger_keys`: list of strings describing keyboard shortcuts that should trigger the click action. Examples: `Enter`, `Shift+Enter`, `Meta+Enter`, `Ctrl+Enter`.
 
+Emission behavior:
+
+- By default, the frontend does not emit component values on each keystroke (to avoid Streamlit reruns).
+- If `emit_on_input=True`, the frontend emits the current input value while typing.
+- If `input_debounce_ms` is set (and `emit_on_input=True`), the frontend debounces input emission by the given delay.
+
 Layout/behavior:
 
 - `multiline`: when `True`, the frontend uses a `<textarea>`.

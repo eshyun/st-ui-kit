@@ -103,3 +103,26 @@ def test_no_key_does_not_track_click_state(monkeypatch):
     assert r.triggered_by is None
     assert r.trigger_key is None
     assert called["n"] == 0
+
+
+def test_emit_on_input_args_are_passed_to_component(monkeypatch):
+    session_state = _SessionState()
+    fake_st = types.SimpleNamespace(session_state=session_state)
+    monkeypatch.setattr(component, "st", fake_st)
+
+    captured: dict[str, object] = {}
+
+    def fake_component_func(**kwargs):
+        captured.update(kwargs)
+        return {"text": "x", "clicked": 0}
+
+    monkeypatch.setattr(component, "_component_func", fake_component_func)
+
+    component.text_input_action(
+        key="k",
+        emit_on_input=True,
+        input_debounce_ms=250,
+    )
+
+    assert captured["emit_on_input"] is True
+    assert captured["input_debounce_ms"] == 250

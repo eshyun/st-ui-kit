@@ -17,3 +17,5 @@
 - Added keyboard shortcut triggers via `trigger_keys` (e.g. `Enter`, `Meta+Enter`).
 - Added `pass_value_to_on_click` option to pass current input value into `on_click`.
 - Changed default `pass_value_to_on_click` to `True` (breaking change if `on_click` does not accept a value).
+- Changed `text_input_action()` default emission to submit-only to avoid reruns on every keystroke.
+- Added `emit_on_input` + `input_debounce_ms` options to optionally emit while typing with debouncing.

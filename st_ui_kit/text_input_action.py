@@ -49,6 +49,8 @@ def text_input_action(
     args: tuple[Any, ...] | None = None,
     kwargs: dict[str, Any] | None = None,
     pass_value_to_on_click: bool = True,
+    emit_on_input: bool = False,
+    input_debounce_ms: int | None = None,
     disabled: bool = False,
 ) -> TextInputActionResult:
     if args is None:
@@ -101,6 +103,8 @@ def text_input_action(
         loading=loading,
         trigger_keys=trigger_keys,
         triggerKeys=trigger_keys,
+        emit_on_input=emit_on_input,
+        input_debounce_ms=input_debounce_ms,
         disabled=disabled or loading,
         key=key,
         default={"text": value, "clicked": 0},
