@@ -1,0 +1,33 @@
+[project]
+name = "st-ui-kit"
+version = "0.1.0"
+description = "Custom Streamlit UI kit"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.32.0",
+]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["st_ui_kit"]
+exclude = ["st_row*", "st_text_input_action*", "st_icon_text_input*"]
+
+[tool.setuptools.package-data]
+st_ui_kit = ["frontend/**/*.html"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]

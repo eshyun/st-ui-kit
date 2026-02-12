@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons&display=swap" rel="stylesheet">
+    <title>text_input_action</title>
+    <style>
+      :root {
+        --border: rgba(49, 51, 63, 0.2);
+        --bg: #ffffff;
+        --fg: rgb(49, 51, 63);
+        --muted: rgba(49, 51, 63, 0.6);
+        --focus: rgb(255, 75, 75);
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--fg);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      .wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0;
+      }
+      label {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .field {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .panel {
+        display: block;
+      }
+      .panel.inside {
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .footer {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        padding: 0 2px;
+      }
+      .panel.inside .footer {
+        padding: 0.35rem 0.6rem;
+        background: rgba(49, 51, 63, 0.04);
+        border-top: 1px solid var(--border);
+      }
+      .footer .helper { flex: 1; min-width: 0; }
+      .footer .counter { white-space: nowrap; }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        color: var(--fg);
+        padding: 0.65rem 2.5rem 0.65rem 0.75rem;
+        font-size: 1rem;
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 1px var(--focus);
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        color: var(--fg);
+        padding: 0.5rem 2.5rem 0.75rem 0.75rem;
+        font-size: 1rem;
+        outline: none;
+        resize: vertical;
+        min-height: 88px;
+        line-height: 1.35;
+      }
+      .panel.inside textarea {
+        border: none;
+        border-radius: 0;
+      }
+      .panel.inside input {
+        border: none;
+        border-radius: 0;
+      }
+      textarea:focus {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 1px var(--focus);
+      }
+      button {
+        position: absolute;
+        right: 6px;
+        height: calc(100% - 10px);
+        aspect-ratio: 1 / 1;
+        border: none;
+        border-radius: 0.4rem;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      button:hover { background: rgba(49, 51, 63, 0.06); color: var(--fg); }
+      button:active { background: rgba(49, 51, 63, 0.10); }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      .material-icons { font-size: 20px; line-height: 1; }
+      .icon-img { width: 20px; height: 20px; object-fit: contain; display: block; }
+      .btn-inline {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 32px;
+        width: 32px;
+        aspect-ratio: auto;
+      }
+      .btn-fab {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        height: 32px;
+        width: 32px;
+        border-radius: 999px;
+        background: rgba(49, 51, 63, 0.06);
+      }
+      .btn-fab:hover { background: rgba(49, 51, 63, 0.10); }
+      .btn-header {
+        position: relative;
+        right: auto;
+        height: 28px;
+        width: 28px;
+        border-radius: 0.4rem;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        border: 2px solid rgba(49, 51, 63, 0.25);
+        border-top-color: rgba(49, 51, 63, 0.75);
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header" id="header" style="display:none">
+        <label id="label"></label>
+        <button id="btn_header" class="btn-header" type="button" aria-label="action"></button>
+      </div>
+      <div class="panel" id="panel">
+        <div class="field" id="field">
+          <input id="input" type="text" />
+          <textarea id="textarea" style="display:none"></textarea>
+          <button id="btn_inline" class="btn-inline" type="button" aria-label="action"></button>
+          <button id="btn_fab" class="btn-fab" type="button" aria-label="action" style="display:none"></button>
+        </div>
+        <div class="footer" id="footer">
+          <div class="helper" id="helper"></div>
+          <div class="counter" id="counter"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const Streamlit = {
+        setComponentReady: () =>
+          parent.postMessage(
+            { apiVersion: 1, isStreamlitMessage: true, type: "streamlit:componentReady" },
+            "*",
+          ),
+        setFrameHeight: (h) =>
+          parent.postMessage(
+            { apiVersion: 1, isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: h },
+            "*",
+          ),
+        setComponentValue: (value) =>
+          parent.postMessage(
+            { apiVersion: 1, isStreamlitMessage: true, type: "streamlit:setComponentValue", value },
+            "*",
+          ),
+      };
+
+      let currentText = "";
+      let clicked = 0;
+      let disabled = false;
+      let triggerKeys = ["Enter"]; // default
+
+      let lastTriggeredBy = null;
+      let lastTriggerKey = null;
+
+      window.__text_input_action_triggerKeys = triggerKeys;
+
+      const inputEl = document.getElementById("input");
+      const textareaEl = document.getElementById("textarea");
+      const fieldEl = document.getElementById("field");
+      const panelEl = document.getElementById("panel");
+      const headerEl = document.getElementById("header");
+      const btnInlineEl = document.getElementById("btn_inline");
+      const btnFabEl = document.getElementById("btn_fab");
+      const btnHeaderEl = document.getElementById("btn_header");
+      const labelEl = document.getElementById("label");
+      const footerEl = document.getElementById("footer");
+      const helperEl = document.getElementById("helper");
+      const counterEl = document.getElementById("counter");
+      const wrapEl = document.querySelector(".wrap");
+
+      let activeInputEl = inputEl;
+      let maxChars = null;
+      let showCounter = false;
+      let helperText = "";
+      let autoGrow = false;
+      let minHeight = null;
+      let maxHeight = null;
+      let loading = false;
+      let footerVariant = "outside";
+
+      const applyFooterVariant = () => {
+        const v = (footerVariant || "outside").toString();
+        const allowInside = v === "inside" && activeInputEl === textareaEl;
+        if (allowInside) panelEl.classList.add("inside");
+        else panelEl.classList.remove("inside");
+      };
+
+      const updateFooter = () => {
+        const show = (!!helperText && helperText.trim()) || showCounter;
+        if (!show) {
+          footerEl.style.display = "none";
+          helperEl.textContent = "";
+          counterEl.textContent = "";
+          applyFooterVariant();
+          return;
+        }
+
+        footerEl.style.display = "flex";
+        helperEl.textContent = helperText || "";
+
+        if (showCounter) {
+          const n = currentText.length;
+          counterEl.textContent = typeof maxChars === "number" ? `${n}/${maxChars}` : `${n}`;
+        } else {
+          counterEl.textContent = "";
+        }
+
+        applyFooterVariant();
+      };
+
+      const applyAutoGrow = () => {
+        if (!autoGrow) return;
+        if (activeInputEl !== textareaEl) return;
+
+        textareaEl.style.height = "auto";
+        const padding = 2;
+        const raw = textareaEl.scrollHeight + padding;
+        const minH = typeof minHeight === "number" && minHeight > 0 ? minHeight : 88;
+        const maxH = typeof maxHeight === "number" && maxHeight > 0 ? maxHeight : 240;
+        const h = Math.max(minH, Math.min(maxH, raw));
+        textareaEl.style.height = `${h}px`;
+      };
+
+      const applyMultiline = (isMultiline, height) => {
+        if (isMultiline) {
+          inputEl.style.display = "none";
+          textareaEl.style.display = "block";
+          if (typeof height === "number" && height > 0) {
+            textareaEl.style.minHeight = `${height}px`;
+          }
+          activeInputEl = textareaEl;
+
+          applyFooterVariant();
+
+          // FAB placement for multiline: bottom-right.
+          btnFabEl.style.bottom = "8px";
+          btnFabEl.style.top = "auto";
+          btnFabEl.style.transform = "none";
+        } else {
+          textareaEl.style.display = "none";
+          inputEl.style.display = "block";
+          activeInputEl = inputEl;
+
+          applyFooterVariant();
+
+          // FAB placement for single-line: vertically centered.
+          btnFabEl.style.bottom = "auto";
+          btnFabEl.style.top = "50%";
+          btnFabEl.style.transform = "translateY(-50%)";
+        }
+      };
+
+      const setInlineIconPosition = (pos) => {
+        const iconPosition = pos === "start" ? "start" : "end";
+        if (iconPosition === "start") {
+          btnInlineEl.style.left = "6px";
+          btnInlineEl.style.right = "auto";
+          inputEl.style.paddingLeft = "2.5rem";
+          inputEl.style.paddingRight = "0.75rem";
+          textareaEl.style.paddingLeft = "2.5rem";
+          textareaEl.style.paddingRight = "0.75rem";
+        } else {
+          btnInlineEl.style.right = "6px";
+          btnInlineEl.style.left = "auto";
+          inputEl.style.paddingRight = "2.5rem";
+          inputEl.style.paddingLeft = "0.75rem";
+          textareaEl.style.paddingRight = "2.5rem";
+          textareaEl.style.paddingLeft = "0.75rem";
+        }
+      };
+
+      const applyPaddingForPlacement = (placement, iconPos) => {
+        const p = (placement || "inline").toString();
+
+        if (p === "inline") {
+          setInlineIconPosition(iconPos);
+          textareaEl.style.paddingBottom = "0.75rem";
+          return;
+        }
+
+        // Not inline: no left icon inside the input, so don't reserve left padding.
+        inputEl.style.paddingLeft = "0.75rem";
+        textareaEl.style.paddingLeft = "0.75rem";
+
+        if (p === "fab") {
+          // Reserve space for the bottom-right floating button.
+          inputEl.style.paddingRight = "2.5rem";
+          textareaEl.style.paddingRight = "2.5rem";
+          textareaEl.style.paddingBottom = "2.75rem";
+        } else {
+          // header placement: no icon inside field.
+          inputEl.style.paddingRight = "0.75rem";
+          textareaEl.style.paddingRight = "0.75rem";
+          textareaEl.style.paddingBottom = "0.75rem";
+        }
+      };
+
+      const setIcon = (targetBtn, kind, value) => {
+        const iconKind = (kind || "material").toString();
+        const v = (value ?? "").toString();
+        targetBtn.innerHTML = "";
+
+        if (iconKind === "url") {
+          const img = document.createElement("img");
+          img.className = "icon-img";
+          img.alt = "";
+          img.src = v;
+          targetBtn.appendChild(img);
+        } else if (iconKind === "text") {
+          const span = document.createElement("span");
+          span.textContent = v;
+          span.style.fontSize = "18px";
+          span.style.lineHeight = "1";
+          targetBtn.appendChild(span);
+        } else {
+          const span = document.createElement("span");
+          span.className = "material-icons";
+          span.textContent = v || "search";
+          targetBtn.appendChild(span);
+        }
+      };
+
+      const applyIconPlacement = (placement) => {
+        const p = (placement || "inline").toString();
+
+        // Default: hide all icon buttons
+        btnInlineEl.style.display = "none";
+        btnFabEl.style.display = "none";
+        btnHeaderEl.style.display = "none";
+
+        if (p === "header") {
+          btnHeaderEl.style.display = "grid";
+        } else if (p === "fab") {
+          btnFabEl.style.display = "grid";
+        } else {
+          btnInlineEl.style.display = "grid";
+        }
+      };
+
+      const emit = () => {
+        Streamlit.setComponentValue({
+          text: currentText,
+          clicked,
+          triggered_by: lastTriggeredBy,
+          trigger_key: lastTriggerKey,
+        });
+      };
+
+      const updateHeight = () => {
+        const bodyH = document.body ? document.body.scrollHeight : 0;
+        const docH = document.documentElement ? document.documentElement.scrollHeight : 0;
+        const wrapH = wrapEl ? wrapEl.getBoundingClientRect().height : 0;
+        const h = Math.max(60, bodyH, docH, Math.ceil(wrapH));
+        Streamlit.setFrameHeight(h);
+      };
+
+      const onInput = (e) => {
+        currentText = e.target.value;
+        updateFooter();
+        applyAutoGrow();
+        emit();
+      };
+
+      inputEl.addEventListener("input", onInput);
+      textareaEl.addEventListener("input", onInput);
+
+      const onTrigger = (triggeredBy, keyStr = null) => {
+        if (disabled || loading) return;
+        lastTriggeredBy = triggeredBy;
+        lastTriggerKey = keyStr;
+        clicked += 1;
+        emit();
+      };
+
+      btnInlineEl.addEventListener("click", () => onTrigger("icon", null));
+      btnFabEl.addEventListener("click", () => onTrigger("icon", null));
+      btnHeaderEl.addEventListener("click", () => onTrigger("icon", null));
+
+      const canonicalizeKeySpec = (spec) => {
+        const raw = (spec || "").toString().trim();
+        if (!raw) return "";
+
+        const parts = raw.split("+").map((p) => p.trim()).filter(Boolean);
+        const mods = new Set();
+        let key = "";
+
+        for (const p of parts) {
+          const u = p.toLowerCase();
+          if (u === "shift") mods.add("Shift");
+          else if (u === "alt" || u === "option") mods.add("Alt");
+          else if (u === "ctrl" || u === "control") mods.add("Ctrl");
+          else if (u === "meta" || u === "cmd" || u === "command") mods.add("Meta");
+          else key = p;
+        }
+
+        if (key.toLowerCase() === "numpadenter" || key.toLowerCase() === "return") key = "Enter";
+        if (!key) key = parts[parts.length - 1] || "";
+
+        const orderedMods = ["Shift", "Alt", "Ctrl", "Meta"].filter((m) => mods.has(m));
+        return orderedMods.length ? `${orderedMods.join("+")}+${key}` : key;
+      };
+
+      const keyEventToString = (e) => {
+        const mods = [];
+        const hasShift = (e.getModifierState ? e.getModifierState("Shift") : false) || e.shiftKey;
+        const hasAlt = (e.getModifierState ? e.getModifierState("Alt") : false) || e.altKey;
+        const hasCtrl = (e.getModifierState ? e.getModifierState("Control") : false) || e.ctrlKey;
+        const hasMeta = (e.getModifierState ? e.getModifierState("Meta") : false) || e.metaKey;
+
+        if (hasShift) mods.push("Shift");
+        if (hasAlt) mods.push("Alt");
+        if (hasCtrl) mods.push("Ctrl");
+        if (hasMeta) mods.push("Meta");
+
+        let key = e.key;
+        if (key === "NumpadEnter" || key === "Return") key = "Enter";
+        return mods.length ? `${mods.join("+")}+${key}` : key;
+      };
+
+      const maybeTriggerFromKeyEvent = (e) => {
+        if (disabled) return;
+        if (document.activeElement !== activeInputEl) return;
+        const keyStr = canonicalizeKeySpec(keyEventToString(e));
+        if (triggerKeys.includes(keyStr)) {
+          e.preventDefault();
+          onTrigger("shortcut", keyStr);
+        }
+      };
+
+      inputEl.addEventListener("keydown", maybeTriggerFromKeyEvent);
+      textareaEl.addEventListener("keydown", maybeTriggerFromKeyEvent);
+      document.addEventListener("keydown", maybeTriggerFromKeyEvent, true);
+
+      window.addEventListener("message", (event) => {
+        const data = event.data;
+        if (!data) return;
+        if (data.type !== "streamlit:render") return;
+
+        const args = data.args || {};
+        window.__text_input_action_lastArgs = args;
+        const label = args.label || null;
+        const value = (args.value ?? "").toString();
+        const placeholder = (args.placeholder ?? "").toString();
+        const icon = args.icon ?? "search";
+        const ik = args.icon_kind ?? "material";
+        const ip = args.icon_position ?? "end";
+        const multiline = !!args.multiline;
+        const height = typeof args.height === "number" ? args.height : null;
+        minHeight = typeof args.min_height === "number" ? args.min_height : null;
+        maxHeight = typeof args.max_height === "number" ? args.max_height : null;
+        autoGrow = !!args.auto_grow;
+        const iconPlacement = args.icon_placement ?? "inline";
+        maxChars = typeof args.max_chars === "number" ? args.max_chars : null;
+        showCounter = !!args.show_counter;
+        helperText = (args.helper_text ?? "").toString();
+        footerVariant = (args.footer_variant ?? "outside").toString();
+        loading = !!args.loading;
+        disabled = !!args.disabled;
+        const rawTk = args.trigger_keys ?? args.triggerKeys ?? null;
+        let tk = null;
+
+        if (Array.isArray(rawTk)) {
+          tk = rawTk;
+        } else if (typeof rawTk === "string" && rawTk.trim()) {
+          try {
+            const parsed = JSON.parse(rawTk);
+            if (Array.isArray(parsed)) tk = parsed;
+          } catch {
+            tk = rawTk.split(",").map((s) => s.trim()).filter(Boolean);
+          }
+        }
+
+        triggerKeys = (tk && tk.length ? tk : ["Enter"]).map(canonicalizeKeySpec).filter(Boolean);
+        window.__text_input_action_triggerKeys = triggerKeys;
+
+        if (label) {
+          labelEl.textContent = label;
+          headerEl.style.display = "flex";
+        } else {
+          labelEl.textContent = "";
+          headerEl.style.display = "none";
+        }
+
+        applyMultiline(multiline, height);
+        applyIconPlacement(iconPlacement);
+        applyPaddingForPlacement(iconPlacement, (ip ?? "end").toString());
+
+        inputEl.placeholder = placeholder;
+        textareaEl.placeholder = placeholder;
+        inputEl.disabled = disabled || loading;
+        textareaEl.disabled = disabled || loading;
+        btnInlineEl.disabled = disabled || loading;
+        btnFabEl.disabled = disabled || loading;
+        btnHeaderEl.disabled = disabled || loading;
+
+        if (typeof maxChars === "number") {
+          inputEl.setAttribute("maxlength", String(maxChars));
+          textareaEl.setAttribute("maxlength", String(maxChars));
+        } else {
+          inputEl.removeAttribute("maxlength");
+          textareaEl.removeAttribute("maxlength");
+        }
+
+        if (loading) {
+          const s1 = document.createElement("div");
+          s1.className = "spinner";
+          const s2 = document.createElement("div");
+          s2.className = "spinner";
+          const s3 = document.createElement("div");
+          s3.className = "spinner";
+          btnInlineEl.innerHTML = "";
+          btnFabEl.innerHTML = "";
+          btnHeaderEl.innerHTML = "";
+          btnInlineEl.appendChild(s1);
+          btnFabEl.appendChild(s2);
+          btnHeaderEl.appendChild(s3);
+        } else {
+          setIcon(btnInlineEl, (ik ?? "material").toString(), icon);
+          setIcon(btnFabEl, (ik ?? "material").toString(), icon);
+          setIcon(btnHeaderEl, (ik ?? "material").toString(), icon);
+        }
+
+        if (value !== currentText) {
+          currentText = value;
+          inputEl.value = currentText;
+          textareaEl.value = currentText;
+        }
+
+        updateFooter();
+        applyAutoGrow();
+
+        requestAnimationFrame(() => {
+          updateHeight();
+        });
+      });
+
+      Streamlit.setComponentReady();
+      requestAnimationFrame(() => updateHeight());
+      setTimeout(() => updateHeight(), 0);
+
+      if (wrapEl && "ResizeObserver" in window) {
+        const ro = new ResizeObserver(() => updateHeight());
+        ro.observe(wrapEl);
+      }
+    </script>
+  </body>
+</html>
